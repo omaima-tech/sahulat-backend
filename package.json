@@ -1,20 +1,25 @@
 {
   "name": "sahulat-backend",
-  "private": true,
   "version": "1.0.0",
+  "private": true,
   "type": "module",
+  "main": "app.js",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js",
-    "lint": "node --input-type=module -e \"import fs from 'fs'; import path from 'path'; import { execFileSync } from 'child_process'; const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.name === 'node_modules' || e.name === 'dist' || e.name === 'data' || e.name === 'uploads' ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []); for (const f of walk('.')) execFileSync(process.execPath, ['--check', f], { stdio: 'inherit' });\"",
-    "clean": "rm -rf dist data uploads"
+    "dev": "node --watch app.js",
+    "start": "node app.js",
+    "seed": "node scripts/seed.js"
   },
   "dependencies": {
-    "@google/genai": "^2.4.0",
-    "dotenv": "^17.4.2",
-    "express": "^4.21.2",
-    "mongodb": "^7.10.0",
-    "multer": "^2.5.0",
-    "ws": "^8.23.1"
+    "bcryptjs": "^2.4.3",
+    "cloudinary": "^2.5.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.8.0",
+    "multer": "^1.4.5-lts.1"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

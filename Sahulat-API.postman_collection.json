@@ -1,0 +1,304 @@
+{
+  "info": {
+    "name": "Sahulat Platform API",
+    "description": "Complete MERN + JWT + Idempotent Wallet + Provider Availability + Public QR Tracking REST API collection for Sahulat.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "providerId", "value": "" },
+    { "key": "trackingNumber", "value": "SHL-2100-ABC" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "API Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth & RBAC",
+      "item": [
+        {
+          "name": "Register Customer or Provider",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ayesha Khan\",\n  \"email\": \"ayesha@sahulat.pk\",\n  \"password\": \"Password123!\",\n  \"role\": \"customer\",\n  \"phone\": \"+92 300 5550199\",\n  \"area\": \"Gulberg III, Lahore\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Register Admin (Invite Code Required)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Platform Admin\",\n  \"email\": \"ops@sahulat.pk\",\n  \"password\": \"Password123!\",\n  \"inviteCode\": \"YOUR_ADMIN_INVITE_CODE\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/admin/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@sahulat.pk\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current Profile (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Providers & Availability",
+      "item": [
+        {
+          "name": "Get Public Slot Availability",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/providers/slots?date=2026-12-15"
+          }
+        },
+        {
+          "name": "Get My Provider Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/providers/me"
+          }
+        },
+        {
+          "name": "Apply / Upload Verification Docs",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "category", "value": "Hybrid Solar & Smart Electrical", "type": "text" },
+                { "key": "areas", "value": "Gulberg III, DHA Phase 6", "type": "text" },
+                { "key": "docType", "value": "pec-license", "type": "text" },
+                { "key": "documents", "type": "file" }
+              ]
+            },
+            "url": "{{baseUrl}}/providers/apply"
+          }
+        },
+        {
+          "name": "Update Availability Calendar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"],\n  \"startHour\": 9,\n  \"endHour\": 18,\n  \"blockedDates\": [\"2026-12-25\"]\n}"
+            },
+            "url": "{{baseUrl}}/providers/availability"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings & Public QR Tracking",
+      "item": [
+        {
+          "name": "Public QR Track Booking (No Auth, Limited Info)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bookings/track/{{trackingNumber}}"
+          }
+        },
+        {
+          "name": "Create Booking (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"Smart Load Distribution & Hybrid Solar Architecture\",\n  \"area\": \"Gulberg III, Lahore\",\n  \"address\": \"House 14-B, Street 6\",\n  \"scheduledAt\": \"2026-12-15T10:00:00.000Z\",\n  \"amount\": 24500\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "List My / Role Scoped Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "Available Dispatch Jobs (Verified Provider)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/available"
+          }
+        },
+        {
+          "name": "Get Booking Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Update Booking Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Accepted\",\n  \"note\": \"Verified technician dispatched.\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/status"
+          }
+        },
+        {
+          "name": "Get Booking Receipt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/receipt"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallet (Idempotent)",
+      "item": [
+        {
+          "name": "Get Wallet & Transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/wallet"
+          }
+        },
+        {
+          "name": "Top Up Wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "topup-demo-001" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": 15000\n}" },
+            "url": "{{baseUrl}}/wallet/topup"
+          }
+        },
+        {
+          "name": "Pay Booking via Wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "pay-demo-001" }
+            ],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/wallet/pay/{{bookingId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/notifications"
+          }
+        },
+        {
+          "name": "Unread Count",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/notifications/unread-count"
+          }
+        },
+        {
+          "name": "Mark All Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/notifications/read-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Admin Dashboard & Aggregations",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/dashboard"
+          }
+        },
+        {
+          "name": "List Providers (Filter by Status)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/providers?status=pending"
+          }
+        },
+        {
+          "name": "Verify or Reject Provider",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"verify\"\n}" },
+            "url": "{{baseUrl}}/admin/providers/{{providerId}}/verify"
+          }
+        }
+      ]
+    }
+  ]
+}
